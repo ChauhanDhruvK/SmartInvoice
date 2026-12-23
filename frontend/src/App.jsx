@@ -6,53 +6,30 @@ import {
     FileText
 } from "lucide-react";
 
-import api from "./services/api";
+import { checkHealth } from "./services/api";
 import "./App.css";
 
-function App() {
-
-    const [backend, setBackend] = useState("Checking");
-
-    const [database, setDatabase] = useState("Checking");
-
-    const [dbName, setDbName] = useState("");
+function useHealth(path) {
+    const [result, setResult] = useState({ status: "Checking" });
 
     useEffect(() => {
+        const controller = new AbortController();
+        checkHealth(path, controller.signal).then(response => {
+            if (!controller.signal.aborted && response) setResult(response);
+        });
+        return () => controller.abort();
+    }, [path]);
 
-        const checkConnection = async () => {
+    return result;
+}
 
-            try {
-                const response = await api.get("/health");
+function statusClass(status) {
+    return ["Checking", "Connected"].includes(status) ? status : "Disconnected";
+}
 
-                setBackend(
-                    response.data.success
-                        ? "Connected"
-                        : "Disconnected"
-                );
-
-            } catch (error) {
-                setBackend("Disconnected");
-                console.error(error);
-            }
-
-            try {
-                const response = await api.get(
-                    "/health/database"
-                );
-
-                setDatabase(response.data.database);
-
-                setDbName(response.data.databaseName);
-
-            } catch (error) {
-                setDatabase("Disconnected");
-                console.error(error);
-            }
-        };
-
-        checkConnection();
-
-    }, []);
+function App() {
+    const { status: backend } = useHealth("/health");
+    const { status: database, name: dbName } = useHealth("/health/database");
 
     return (
         <div className="container">
@@ -85,7 +62,7 @@ function App() {
 
                     <span>Express Backend</span>
 
-                    <strong className={backend}>
+                    <strong aria-live="polite" className={statusClass(backend)}>
                         {backend}
                     </strong>
 
@@ -97,7 +74,7 @@ function App() {
 
                     <span>MongoDB Atlas</span>
 
-                    <strong className={database}>
+                    <strong aria-live="polite" className={statusClass(database)}>
                         {database}
                     </strong>
 

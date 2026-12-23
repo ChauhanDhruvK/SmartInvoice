@@ -1,58 +1,40 @@
 const express = require("express");
 const cors = require("cors");
 const mongoose = require("mongoose");
+const { notFound, handleError } = require("./middleware/errors");
 
-const app = express();
+function createApp({ clientUrl }, connection = mongoose.connection) {
+    const app = express();
+    app.use(cors({ origin: clientUrl, credentials: true }));
+    app.use(express.json());
+    app.use(express.urlencoded({ extended: true }));
 
-// Middleware
-app.use(cors({
-    origin: process.env.CLIENT_URL,
-    credentials: true
-}));
-
-app.use(express.json());
-
-app.use(express.urlencoded({
-    extended: true
-}));
-
-// Home API
-app.get("/", (req, res) => {
-    res.status(200).json({
-        success: true,
-        message: "Welcome to SmartInvoice API"
+    app.get("/", (req, res) => {
+        res.json({ success: true, message: "Welcome to SmartInvoice API" });
     });
-});
 
-// Backend health check
-app.get("/api/health", (req, res) => {
-    res.status(200).json({
-        success: true,
-        message: "SmartInvoice backend is running"
+    app.get("/api/health", (req, res) => {
+        res.json({ success: true, message: "SmartInvoice backend is running" });
     });
-});
 
-// Database health check
-app.get("/api/health/database", (req, res) => {
-
-    const connected =
-        mongoose.connection.readyState === 1;
-
-    res.status(connected ? 200 : 503).json({
-        success: connected,
-        database: connected
-            ? "Connected"
-            : "Disconnected",
-        databaseName: mongoose.connection.name
+    app.get("/api/health/database", (req, res) => {
+        if (connection.readyState !== 1) {
+            return res.status(503).json({
+                success: false,
+                message: "Database unavailable",
+                database: "Disconnected"
+            });
+        }
+        res.json({
+            success: true,
+            database: "Connected",
+            databaseName: connection.name
+        });
     });
-});
 
-// Handle invalid routes
-app.use((req, res) => {
-    res.status(404).json({
-        success: false,
-        message: "Route not found"
-    });
-});
+    app.use(notFound);
+    app.use(handleError);
+    return app;
+}
 
-module.exports = app;
+module.exports = createApp;
