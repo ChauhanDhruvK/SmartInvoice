@@ -1,0 +1,64 @@
+.container {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #f1f5f9;
+    padding: 20px;
+}
+
+.card {
+    width: 100%;
+    max-width: 480px;
+    background: white;
+    padding: 40px;
+    border-radius: 18px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+}
+
+h1 {
+    color: #2563eb;
+    font-size: 36px;
+    margin-top: 15px;
+}
+
+.subtitle {
+    color: #64748b;
+    margin-bottom: 30px;
+}
+
+.status {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    margin-bottom: 15px;
+    background: #f8fafc;
+    border-radius: 10px;
+    color: #334155;
+    flex-wrap: wrap;
+}
+
+.status strong {
+    margin-left: auto;
+    font-size: 14px;
+}
+
+.Connected {
+    color: #16a34a;
+}
+
+.Disconnected {
+    color: #dc2626;
+}
+
+.Checking {
+    color: #d97706;
+}
+
+.database-name {
+    margin-top: 25px;
+    color: #64748b;
+    font-size: 14px;
+}
