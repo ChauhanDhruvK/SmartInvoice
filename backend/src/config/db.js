@@ -1,17 +1,18 @@
 const mongoose = require("mongoose");
 
-const connectDB = async () => {
-
-    if (!process.env.MONGO_URI) {
-        throw new Error("MONGO_URI is missing");
+async function connectDB({ mongoUri, mongoOptions }) {
+    try {
+        await mongoose.connect(mongoUri, mongoOptions);
+    } catch (error) {
+        if (error.code === 18 || error.code === 8000) {
+            throw new Error("MongoDB authentication failed. Check database credentials.");
+        }
+        throw new Error("MongoDB connection failed. Check the URI, network and Atlas IP access list.");
     }
+}
 
-    await mongoose.connect(process.env.MONGO_URI, {
-        dbName: "smartinvoice"
-    });
+async function disconnectDB() {
+    await mongoose.disconnect();
+}
 
-    console.log("MongoDB Atlas connected successfully");
-    console.log("Database:", mongoose.connection.name);
-};
-
-module.exports = connectDB;
+module.exports = { connectDB, disconnectDB };

@@ -62,3 +62,17 @@ h1 {
     color: #64748b;
     font-size: 14px;
 }
+.card {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 480px) {
+    .card {
+        padding: 20px;
+    }
+
+    h1 {
+        font-size: 28px;
+    }
+}
